@@ -362,7 +362,7 @@ function clearClasses(){sim.force('link').strength(.08);sim.force('charge').stre
 
 /* rulebook */
 function ruleStep(){clearNames();fadeChars(1);sim.alpha(.5).restart();
- panelHTML('Chapter 3 · Part 2 of 2','The ontology: the rulebook','<p>Now for the second half of an ontology: the <b>rulebook</b>. Rules say what\'s always true. Here are four, and you already know them all:</p>'+RULES.map(r=>`<div class="rule" data-r="${r.key}">${esc(r.text)}</div>`).join('')+'<p>Now for one fact, straight from the book: <b>the Baron is Jessica\'s father.</b> Press the button and let the rules loose.</p>',
+ panelHTML('Chapter 3 · Part 2 of 2','The ontology: the rulebook','<p>Now for the second half of an ontology: the <b>rules</b>. Rules say what\'s always true. Here are four, and you already know them all:</p>'+RULES.map(r=>`<div class="rule" data-r="${r.key}">${esc(r.text)}</div>`).join('')+'<p>Now for one fact, straight from the book: <b>the Baron is Jessica\'s father.</b> Press the button and let the rules loose.</p>',
  `<button data-do="rules">Run the rulebook</button>${nextBtn(3)}`);
  if(ruled)drawInf(false)}
 function drawInf(animate){
@@ -387,7 +387,7 @@ function runRules(){ruled=true;
 
 /* explore */
 function exploreStep(){fadeChars(1);if(!ruled){ruled=true;drawInf(false);gNode.selectAll('g').filter(d=>BLOOD.has(d.id)).select('.ring').attr('opacity',1)}else drawInf(false);
- panelHTML('Chapter 4','Explore the ontology','<p>Everything at once: the facts in white, the worked-out relationships in red, and a red ring around anyone carrying the enemy\'s blood.</p><p><b>Your mission:</b> click around and work out who is secretly related to their family\'s sworn enemy. <b>Clue:</b> start with Paul\'s mum, and follow the red lines.</p><p>Search for a character or any of their names:</p><input id="search" type="search" placeholder="Try Usul, the Beast or Feyd" aria-label="Search for a character or name">','');
+ panelHTML('Chapter 4','Explore the ontology','<p><b>Your mission:</b> click around and work out who is secretly related to their family\'s sworn enemy. <b>Clue:</b> start with Paul\'s mum, and follow the red lines.</p><p>Search for a character or any of their names:</p><input id="search" type="search" placeholder="Try Usul, the Beast or Feyd" aria-label="Search for a character or name">','');
  document.getElementById('search').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(!q){gNode.selectAll('g').attr('opacity',1);return}
   const hit=C.filter(c=>c.name.toLowerCase().includes(q)||NAMES.some(n=>n[1]===c.id&&n[0].toLowerCase().includes(q)));
   gNode.selectAll('g').attr('opacity',d=>hit.includes(d)?1:.2);if(hit.length===1)show(hit[0])}}
