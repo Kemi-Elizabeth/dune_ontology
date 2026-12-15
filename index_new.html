@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The ontology of Dune</title>
+<meta name="claude:search" content="An interactive, animated graph of the Dune family tree, with an original sigil for each house on every node, that explains ontologies in four chapters: the cast, the dictionary, the taxonomy and the rulebook. Characters glow like stars over a desert night, names merge into one person, classes form a hierarchy, and pressing a button runs rules that reveal hidden family links. A d3.js force-directed knowledge graph explainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#120a1f;--ink:#fbeedb;--dim:#cdb79a;--spice:#ff8a3d;--blood:#ff4d4d;--sand:#e7a965;--panel:rgba(22,12,28,.78);--line:rgba(251,238,219,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--sky);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,.cin{font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.04em;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--spice);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#sky{position:fixed;inset:0;background:radial-gradient(120% 80% at 70% 10%,#3b1d3f 0%,#1b0f27 45%,#120a1f 100%)}
+#stars{position:fixed;inset:0;width:100%;height:100%}
+#dunes{position:fixed;left:0;right:0;bottom:0;width:100%;height:34vh;pointer-events:none}
+#graph{position:fixed;inset:0;width:100%;height:100%}
+header{position:fixed;top:0;left:0;right:0;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px 20px;z-index:5;pointer-events:none}
+header h1{font-size:clamp(20px,2.4vw,30px);text-shadow:0 0 24px rgba(255,138,61,.45)}
+header h1 span{color:var(--spice)}
+.made{display:inline-flex;align-items:center;gap:7px;margin-top:6px;padding:4px 12px 4px 8px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.06);color:var(--ink);font-size:13px;text-decoration:none;pointer-events:auto}
+.made:hover{border-color:#4ac3ff}
+.made b{color:#4ac3ff}
+.made svg{width:18px;height:18px;fill:#4ac3ff;stroke:#4ac3ff;stroke-width:1.6}
+nav{display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto}
+nav button{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;transition:.25s}
+nav button[aria-current=true]{background:var(--spice);border-color:var(--spice);color:#1b0f27;font-weight:600}
+</style>
+<div id="sky"></div>
+<canvas id="stars"></canvas>
+<svg id="dunes" viewBox="0 0 1600 340" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a3b2a"/><stop offset="1" stop-color="#3a1a18"/></linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4e2420"/><stop offset="1" stop-color="#1e0f17"/></linearGradient>
+  </defs>
+  <path d="M0 140 C 260 60, 520 120, 780 140 S 1260 60, 1600 120 L1600 340 L0 340Z" fill="url(#g1)" opacity=".55"/>
+  <path d="M0 230 C 320 170, 620 270, 940 220 S 1400 190, 1600 230 L1600 340 L0 340Z" fill="url(#g2)" opacity=".8"/>
+</svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="sig-Atreides" viewBox="0 0 24 24"><path d="M2 8.5q2.5-3 5 0t5 0t5 0t5 0M2 13q2.5-3 5 0t5 0t5 0t5 0M2 17.5q2.5-3 5 0t5 0t5 0t5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol><symbol id="sig-Harkonnen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 1.6L13.4 5.6H10.6Z" fill="currentColor" transform="rotate(0 12 12)"/><path d="M12 1.6L13.4 5.6H10.6Z" fill="currentColor" transform="rotate(45 12 12)"/><path d="M12 1.6L13.4 5.6H10.6Z" fill="currentColor" transform="rotate(90 12 12)"/><path d="M12 1.6L13.4 5.6H10.6Z" fill="currentColor" transform="rotate(135 12 12)"/><path d="M12 1.6L13.4 5.6H10.6Z" fill="currentColor" transform="rotate(180 12 12)"/><path d="M12 1.6L13.4 5.6H10.6Z" fill="currentColor" transform="rotate(225 12 12)"/><path d="M12 1.6L13.4 5.6H10.6Z" fill="currentColor" transform="rotate(270 12 12)"/><path d="M12 1.6L13.4 5.6H10.6Z" fill="currentColor" transform="rotate(315 12 12)"/></symbol><symbol id="sig-Corrino" viewBox="0 0 24 24"><path d="M3.5 17.5L4.8 7.5L9 11.6L12 5L15 11.6L19.2 7.5L20.5 17.5Z" fill="currentColor"/><rect x="3.5" y="18.6" width="17" height="2.2" rx="1" fill="currentColor"/></symbol><symbol id="sig-BeneGesserit" viewBox="0 0 24 24"><path d="M2 12Q12 3.5 22 12Q12 20.5 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></symbol><symbol id="sig-Fremen" viewBox="0 0 24 24"><circle cx="16.5" cy="7.5" r="2.6" fill="currentColor"/><path d="M1.5 18Q7 9.5 12.5 14.5Q16.5 11 22.5 15.5V20.5H1.5Z" fill="currentColor"/></symbol><symbol id="sig-Paul" viewBox="0 0 24 24"><path d="M3 7.5q2.25-2.6 4.5 0t4.5 0t4.5 0t4.5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M1.5 19Q7 11 12.5 15.5Q16.5 12.5 22.5 16.5V21H1.5Z" fill="currentColor"/></symbol></defs></svg>
+<svg id="graph" role="img" aria-label="An animated graph of Dune characters and how they are related"></svg>
+<header>
+  <div class="brand"><h1>The ontology of <span>Dune</span></h1>
+  <a class="made" href="https://neo4j.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><circle cx="12" cy="6" r="3.4"/><path d="M8 15.2L10.6 8.8M16 15.2L13.4 8.8M9 17H15"/></svg>Made with <b>Neo4j</b></a></div>
+  <nav id="steps"></nav>
+</header>
+
+<style>
+#panel{position:fixed;left:20px;bottom:20px;width:min(400px,calc(100% - 40px));background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:20px 22px;z-index:6;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#panel h2{font-size:24px;margin-bottom:8px}
+#panel p{margin:0 0 10px;color:var(--ink)}
+#panel .kicker{color:var(--spice);font-size:13px;font-weight:600;margin-bottom:6px}
+#panel .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#panel .act button{background:var(--spice);color:#1b0f27;border:0;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:600;box-shadow:0 0 24px rgba(255,138,61,.4)}
+#panel .act button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+#panel .rule{border-radius:4px;transition:.3s;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#panel .rule.on{background:rgba(255,77,77,.28);box-shadow:0 0 0 2px rgba(255,77,77,.28);color:#fff}
+#count{font-family:Cinzel,serif;font-size:34px;color:var(--spice);line-height:1}
+#card{position:fixed;right:20px;top:76px;width:min(320px,calc(100% - 40px));background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:18px 20px;z-index:6;display:none}
+#card h3{font-family:Cinzel,serif;margin:0 0 4px;font-size:20px}
+#card .house{font-size:13px;font-weight:600;margin-bottom:8px}
+#card p{margin:0 0 8px;font-size:15px}
+#card p.actor{color:var(--sand);font-size:14px}
+#panel .note{border:1px solid var(--sand);background:rgba(231,169,101,.1);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
+#card .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#card .tags span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+#card .tags span.red{border-color:var(--blood);color:#ffb3b3}
+#card .x{position:absolute;right:10px;top:8px;background:none;border:0;font-size:22px;min-width:44px;min-height:44px}
+#search{width:100%;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font-size:16px}
+@media(max-width:700px){#panel{left:10px;right:10px;width:auto;bottom:10px;padding:16px}#panel h2{font-size:20px}header{flex-direction:column;align-items:flex-start;padding:10px}#card{top:auto;bottom:10px;left:10px;right:10px;width:auto}}
+</style>
+<style>
+#credit{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:4;font-size:11px;letter-spacing:.06em;color:rgba(251,238,219,.55);pointer-events:none}
+#music{position:fixed;right:20px;bottom:20px;z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#music button{position:relative;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#ffb067,#ff8a3d 55%,#e0602a);color:#1b0f27;border:0;border-radius:999px;padding:14px 24px 14px 16px;min-height:56px;font-size:17px;font-weight:700;letter-spacing:.01em;box-shadow:0 0 0 0 rgba(255,138,61,.7),0 10px 40px rgba(255,138,61,.45);animation:pulse 2.2s ease-out infinite}
+#music button:hover{transform:translateY(-2px)}
+#music .bars{display:flex;align-items:flex-end;gap:3px;width:30px;height:30px;padding:6px;border-radius:50%;background:#1b0f27}
+#music .bars i{flex:1;background:var(--spice);border-radius:2px;height:40%;animation:eq 1s ease-in-out infinite}
+#music .bars i:nth-child(2){animation-delay:-.4s}#music .bars i:nth-child(3){animation-delay:-.7s}
+#music .hint{font-size:13px;color:var(--sand);text-shadow:0 0 12px #000;margin-right:6px;margin-bottom:16px}
+#music.open .hint{display:none}
+#music.open button{animation:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:none;font-size:15px;min-height:48px;padding:10px 18px 10px 12px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,138,61,.7),0 10px 40px rgba(255,138,61,.45)}70%{box-shadow:0 0 0 22px rgba(255,138,61,0),0 10px 40px rgba(255,138,61,.45)}100%{box-shadow:0 0 0 0 rgba(255,138,61,0),0 10px 40px rgba(255,138,61,.45)}}
+@keyframes eq{0%,100%{height:30%}50%{height:100%}}
+#music .frame{width:min(340px,calc(100vw - 40px));border-radius:14px;overflow:hidden;display:none;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#music.open .frame{display:block}
+#music iframe{display:block;width:100%;height:80px;border:0}
+@media(max-width:700px){#music{bottom:auto;top:96px;right:10px}#music button{font-size:15px;min-height:48px;padding:10px 18px 10px 10px}}
+</style>
+<div id="music">
+  <div class="frame"></div>
+  <div class="hint">Trust me, you want to listen to this.</div>
+  <button id="musicBtn" aria-expanded="false" aria-controls="music"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">Play the desert chant</span></button>
+</div>
+<footer id="credit">Made by Kemi Elizabeth</footer>
+<section id="panel" aria-live="polite"></section>
+<aside id="card" aria-live="polite"><button class="x" aria-label="Close">×</button><div id="cardBody"></div></aside>
+
+<style>
+.link{fill:none;stroke:rgba(251,238,219,.3);stroke-width:1.8}
+.link.hl{stroke:var(--spice);stroke-width:2.6;filter:url(#glow)}
+.inf{fill:none;stroke:var(--blood);stroke-width:3.4;stroke-dasharray:7 6;filter:url(#glow)}
+.ilabel,.llabel{font:600 15px Inter,sans-serif;fill:#ffd7d7;paint-order:stroke;stroke:#1b0f27;stroke-width:4px;pointer-events:none}
+.llabel{fill:rgba(251,238,219,.8);font-weight:500;font-size:14px;opacity:0;transition:opacity .2s}.llabel.on{opacity:1}
+.nlabel{font:600 17px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#140b1e;stroke-width:4px;pointer-events:none;letter-spacing:.02em}
+.hull{fill-opacity:.07;stroke-opacity:.35;stroke-width:1.5;stroke-dasharray:3 5}
+.hlabel{font-family:Cinzel,serif;font-size:21px;font-weight:700;letter-spacing:.12em;pointer-events:none}
+.node{cursor:pointer}
+.ring{fill:none;stroke:var(--blood);stroke-width:2.5}
+.cls circle{fill:#1b0f27;stroke:var(--sand);stroke-width:1.5}
+.cls text{font:700 24px Cinzel,serif;fill:#ffcf96;paint-order:stroke;stroke:#140b1e;stroke-width:4px}
+.name circle{fill:var(--spice)}
+.name text{font:600 17px Inter,sans-serif;fill:#ffd2ae;paint-order:stroke;stroke:#140b1e;stroke-width:4px}
+.isa{fill:none;stroke:var(--sand);stroke-opacity:.45;stroke-width:1.2}
+.isa.ch{stroke-dasharray:2 4;stroke-opacity:.3}
+.isa.hl{stroke:var(--spice);stroke-opacity:1;stroke-width:2.4;stroke-dasharray:none;filter:url(#glow)}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+/* ---------- the data: facts only. The rules work out the rest. ---------- */
+const HOUSES={
+  Atreides:{c:'#3fc1a5',label:'House Atreides'},
+  Harkonnen:{c:'#ff5a5a',label:'House Harkonnen'},
+  Corrino:{c:'#f2c14e',label:'House Corrino'},
+  Fremen:{c:'#6aa8ff',label:'The Fremen'},
+  BeneGesserit:{c:'#c38bff',label:'The Bene Gesserit'}
+};
+const AT_WAR=[['Atreides','Harkonnen']];
+const C=[
+ ['paul','Paul Atreides','Atreides',['Noble'],'Heir to House Atreides. Raised by his mother in Bene Gesserit ways, and by the desert in everything else.'],
+ ['leto','Duke Leto Atreides','Atreides',['Duke'],'Paul\'s father. Honourable, which on Arrakis is a dangerous personality trait.'],
+ ['jessica','Lady Jessica','Atreides',['Bene Gesserit'],'Paul\'s mother, and a Bene Gesserit. Was told to have a daughter. Had a son.'],
+ ['alia','Alia Atreides','Atreides',['Noble'],'Paul\'s little sister. Unsettlingly wise for her age.'],
+ ['gurney','Gurney Halleck','Atreides',['Soldier'],'Atreides warmaster. Fights hard and plays the baliset.'],
+ ['duncan','Duncan Idaho','Atreides',['Soldier'],'Atreides swordmaster, and Paul\'s friend.'],
+ ['thufir','Thufir Hawat','Atreides',['Mentat'],'The Atreides Mentat: a person trained to think like a computer.'],
+ ['yueh','Dr Wellington Yueh','Atreides',['Suk Doctor'],'The Atreides family doctor. Trusted completely, which turns out to be the problem.'],
+ ['baron','Baron Vladimir Harkonnen','Harkonnen',['Baron'],'Head of House Harkonnen, and the Atreides family\'s sworn enemy.'],
+ ['abulurd','Abulurd','Harkonnen',['Noble'],'The Baron\'s half-brother, and father of Rabban and Feyd-Rautha.'],
+ ['rabban','Glossu Rabban','Harkonnen',['Noble'],'The Baron\'s older nephew. Not known for his gentle touch.'],
+ ['feyd','Feyd-Rautha','Harkonnen',['Noble'],'The Baron\'s younger nephew and chosen heir. Charming, cruel and very good with a knife.'],
+ ['piter','Piter De Vries','Harkonnen',['Mentat'],'The Harkonnen Mentat. A computer-brain with no conscience.'],
+ ['shaddam','Shaddam IV','Corrino',['Emperor'],'Emperor of the Known Universe, and head of House Corrino.'],
+ ['irulan','Princess Irulan','Corrino',['Noble','Bene Gesserit'],'The Emperor\'s daughter, trained by the Bene Gesserit.'],
+ ['mohiam','Reverend Mother Mohiam','BeneGesserit',['Reverend Mother'],'A senior Bene Gesserit, the Emperor\'s Truthsayer, and Jessica\'s old teacher.'],
+ ['margot','Lady Margot Fenring','BeneGesserit',['Bene Gesserit'],'A Bene Gesserit sent to size up Feyd-Rautha. Very much on a mission.'],
+ ['chani','Chani','Fremen',['Fremen'],'A Fremen fighter, and the person Paul loves. Not big on prophecies.'],
+ ['stilgar','Stilgar','Fremen',['Naib'],'Leader of a Fremen community. Very big on prophecies.'],
+ ['jamis','Jamis','Fremen',['Fremen'],'A Fremen fighter who challenges Paul. It does not go well for him.'],
+ ['liet','Liet-Kynes','Fremen',['Planetologist'],'The Imperial planetologist, secretly working with the Fremen.']
+].map(([id,name,house,classes,desc])=>({id,name,house,classes,desc}));
+const byId=Object.fromEntries(C.map(d=>[d.id,d]));
+// Who plays them in Denis Villeneuve's films
+const ACTORS={paul:'Timothée Chalamet',leto:'Oscar Isaac',jessica:'Rebecca Ferguson',alia:'Anya Taylor-Joy',gurney:'Josh Brolin',duncan:'Jason Momoa',thufir:'Stephen McKinley Henderson',yueh:'Chang Chen',baron:'Stellan Skarsgård',rabban:'Dave Bautista',feyd:'Austin Butler',piter:'David Dastmalchian',shaddam:'Christopher Walken',irulan:'Florence Pugh',mohiam:'Charlotte Rampling',margot:'Léa Seydoux',chani:'Zendaya',stilgar:'Javier Bardem',jamis:'Babs Olusanmokun',liet:'Sharon Duncan-Brewster'};
+// Other names (the dictionary)
+const NAMES=[['Usul','paul'],['Muad\'Dib','paul'],['Lisan al-Gaib','paul'],['the Beast','rabban'],['the Padishah Emperor','shaddam'],['Sihaya','chani']];
+// The taxonomy
+const ISA=[['Noble','Person'],['Duke','Noble'],['Baron','Noble'],['Emperor','Noble'],['Bene Gesserit','Person'],['Reverend Mother','Bene Gesserit'],['Fremen','Person'],['Naib','Fremen'],['Mentat','Person'],['Soldier','Person'],['Suk Doctor','Person'],['Planetologist','Person']];
+// Facts
+const F=[
+ ['leto','paul','PARENT_OF'],['jessica','paul','PARENT_OF'],['leto','alia','PARENT_OF'],['jessica','alia','PARENT_OF'],
+ ['baron','jessica','PARENT_OF'],['abulurd','rabban','PARENT_OF'],['abulurd','feyd','PARENT_OF'],['shaddam','irulan','PARENT_OF'],
+ ['baron','abulurd','HALF_SIBLING_OF'],
+ ['paul','chani','LOVES'],['stilgar','paul','BELIEVES_IN'],['paul','irulan','BETROTHED_TO'],
+ ['gurney','paul','TRAINED'],['duncan','paul','TRAINED'],['thufir','paul','TRAINED'],['jessica','paul','TRAINED'],['mohiam','jessica','TRAINED'],
+ ['thufir','leto','ADVISES'],['piter','baron','ADVISES'],['mohiam','shaddam','ADVISES'],
+ ['yueh','leto','BETRAYED'],['paul','jamis','FOUGHT'],['paul','feyd','FOUGHT'],
+ ['liet','paul','HELPED'],['margot','feyd','SIZED_UP']
+].map(([s,t,type])=>({source:s,target:t,type}));
+
+/* ---------- the rulebook, applied to the facts ---------- */
+const parents=id=>F.filter(f=>f.type==='PARENT_OF'&&f.target===id).map(f=>f.source);
+const kids=id=>F.filter(f=>f.type==='PARENT_OF'&&f.source===id).map(f=>f.target);
+const sibs=id=>{const s=new Set();parents(id).forEach(p=>kids(p).forEach(k=>k!==id&&s.add(k)));F.filter(f=>f.type==='HALF_SIBLING_OF'&&(f.source===id||f.target===id)).forEach(f=>s.add(f.source===id?f.target:f.source));return [...s]};
+const RULES=[
+ {key:'gp',text:'Your parent\'s parent is your grandparent.',type:'GRANDPARENT_OF'},
+ {key:'sib',text:'Two people with the same parent are siblings.',type:'SIBLING_OF'},
+ {key:'cou',text:'Children of siblings are cousins.',type:'COUSIN_OF'},
+ {key:'blood',text:'If your ancestor belongs to the house you\'re at war with, you carry the enemy\'s blood.',type:'ENEMY_BLOOD'}
+];
+const INF=[];const seen=new Set();const add=(s,t,type,rule)=>{const k=[s,t].sort().join()+type;if(!seen.has(k)){seen.add(k);INF.push({source:s,target:t,type,rule})}};
+C.forEach(c=>kids(c.id).forEach(k=>kids(k).forEach(g=>add(c.id,g,'GRANDPARENT_OF','gp'))));
+C.forEach(c=>parents(c.id).forEach(p=>kids(p).forEach(k=>k!==c.id&&add(c.id,k,'SIBLING_OF','sib'))));
+C.forEach(c=>parents(c.id).forEach(p=>sibs(p).forEach(ps=>kids(ps).forEach(k=>add(c.id,k,'COUSIN_OF','cou')))));
+const ancestors=id=>{const out=[];const walk=x=>parents(x).forEach(p=>{out.push(p);walk(p)});walk(id);return out};
+const enemyOf=h=>AT_WAR.flatMap(([a,b])=>a===h?[b]:b===h?[a]:[]);
+const BLOOD=new Set();
+C.forEach(c=>ancestors(c.id).forEach(a=>{if(enemyOf(c.house).includes(byId[a].house))BLOOD.add(c.id)}));
+
+/* ---------- canvas: stars and drifting sand ---------- */
+const cv=document.getElementById('stars'),cx=cv.getContext('2d');let W,H,stars=[],grains=[];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sizeCanvas(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;
+ stars=d3.range(220).map(()=>({x:Math.random()*W,y:Math.random()*H*.75,r:Math.random()*1.4*devicePixelRatio+.3,t:Math.random()*6}));
+ grains=d3.range(160).map(()=>({x:Math.random()*W,y:H*.62+Math.random()*H*.38,v:.3+Math.random()*1.2,r:Math.random()*1.6*devicePixelRatio+.4}))}
+function tick(t){cx.clearRect(0,0,W,H);
+ stars.forEach(s=>{cx.globalAlpha=.35+.35*Math.sin(t/900+s.t);cx.fillStyle='#fff';cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill()});
+ cx.globalAlpha=.5;cx.fillStyle='#f0b37a';
+ grains.forEach(g=>{g.x+=g.v*devicePixelRatio;g.y+=Math.sin((g.x+t/4)/90)*.3;if(g.x>W){g.x=-5;g.y=H*.62+Math.random()*H*.38}cx.beginPath();cx.arc(g.x,g.y,g.r,0,7);cx.fill()});
+ cx.globalAlpha=1;if(!still)requestAnimationFrame(tick)}
+sizeCanvas();requestAnimationFrame(tick);addEventListener('resize',sizeCanvas);
+
+/* ---------- svg scaffolding ---------- */
+const svg=d3.select('#graph');const defs=svg.append('defs');
+const f=defs.append('filter').attr('id','glow').attr('x','-50%').attr('y','-50%').attr('width','200%').attr('height','200%');
+f.append('feGaussianBlur').attr('stdDeviation',3).attr('result','b');const m=f.append('feMerge');m.append('feMergeNode').attr('in','b');m.append('feMergeNode').attr('in','SourceGraphic');
+Object.entries(HOUSES).forEach(([k,v])=>{const g=defs.append('radialGradient').attr('id','rg-'+k);g.append('stop').attr('offset','0%').attr('stop-color','#fff');g.append('stop').attr('offset','35%').attr('stop-color',v.c);g.append('stop').attr('offset','100%').attr('stop-color',d3.color(v.c).darker(1.2))});
+const root=svg.append('g');
+let autoFit=true;
+const zoom=d3.zoom().scaleExtent([.25,3]).on('zoom',e=>{root.attr('transform',e.transform);if(e.sourceEvent)autoFit=false});
+svg.call(zoom);
+const gHull=root.append('g'),gIsa=root.append('g'),gLink=root.append('g'),gInf=root.append('g'),gNode=root.append('g'),gCls=root.append('g'),gName=root.append('g');
+
+let width=innerWidth,height=innerHeight;
+// The graph lives in a roomy fixed world, then gets zoomed to fit the free space on screen.
+const centre=()=>({x:900,y:620});
+const HPOS={Atreides:{x:760,y:330},Harkonnen:{x:1480,y:560},Corrino:{x:1150,y:1060},Fremen:{x:420,y:1010},BeneGesserit:{x:180,y:470}};
+const housePos=()=>HPOS;
+
+const nodes=C.map(d=>Object.assign(d,{r:d.id==='paul'?30:20,x:HPOS[d.house].x+(Math.random()-.5)*120,y:HPOS[d.house].y+(Math.random()-.5)*120}));
+const links=F.map(d=>Object.assign({},d));
+const sim=d3.forceSimulation(nodes)
+ .force('link',d3.forceLink(links).id(d=>d.id).distance(130).strength(.08))
+ .force('charge',d3.forceManyBody().strength(-900).distanceMax(700))
+ .force('collide',d3.forceCollide(d=>d.r+46).strength(1))
+ .force('x',d3.forceX(d=>housePos()[d.house].x).strength(.14))
+ .force('y',d3.forceY(d=>housePos()[d.house].y).strength(.14));
+
+const curve=d=>{let s=d.source,t=d.target,sw=1;if(s.x>t.x){[s,t]=[t,s];sw=0}const dr=Math.hypot(t.x-s.x,t.y-s.y)*1.6;return `M${s.x},${s.y}A${dr},${dr} 0 0,${sw} ${t.x},${t.y}`};
+
+const link=gLink.selectAll('g').data(links).join('g');
+link.append('path').attr('class','link').attr('id',(d,i)=>'l'+i);
+const llabel=link.append('text').attr('class','llabel').attr('dy',-3).append('textPath').attr('href',(d,i)=>'#l'+i).attr('startOffset','50%').attr('text-anchor','middle').text(d=>d.type.replace(/_/g,' ').toLowerCase());
+
+const node=gNode.selectAll('g').data(nodes).join('g').attr('class','node').attr('tabindex',0).attr('role','button').attr('aria-label',d=>d.name)
+ .call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}))
+ .on('click',(e,d)=>show(d)).on('keydown',(e,d)=>{if(e.key==='Enter')show(d)})
+ .on('mouseenter',(e,d)=>link.select('text').classed('on',l=>l.source.id===d.id||l.target.id===d.id)).on('mouseleave',()=>link.select('text').classed('on',false));
+node.append('circle').attr('class','halo').attr('r',d=>d.r*2.4).attr('fill',d=>HOUSES[d.house].c).attr('opacity',.18).attr('filter','url(#glow)');
+node.append('circle').attr('class','core').attr('r',d=>d.r).attr('fill',d=>`url(#rg-${d.house})`);
+node.append('use').attr('class','sig').attr('href',d=>'#sig-'+(d.id==='paul'?'Paul':d.house)).attr('x',d=>-d.r*.68).attr('y',d=>-d.r*.68).attr('width',d=>d.r*1.36).attr('height',d=>d.r*1.36).style('color','#1b0f27').attr('opacity',.85).attr('pointer-events','none');
+node.append('circle').attr('class','ring').attr('r',d=>d.r+6).attr('opacity',0);
+node.append('text').attr('class','nlabel').attr('text-anchor','middle').attr('dy',d=>d.r+22).text(d=>d.name.replace('Baron Vladimir Harkonnen','The Baron').replace('Reverend Mother ','').replace('Dr Wellington ','').replace('Lady Margot Fenring','Margot').replace('Duke Leto Atreides','Duke Leto'));
+
+const hull=gHull.selectAll('g').data(Object.keys(HOUSES)).join('g');
+hull.append('path').attr('class','hull').attr('fill',k=>HOUSES[k].c).attr('stroke',k=>HOUSES[k].c);
+hull.append('text').attr('class','hlabel').attr('fill',k=>HOUSES[k].c).attr('text-anchor','middle').text(k=>HOUSES[k].label.toUpperCase());
+
+sim.on('tick',()=>{
+ link.select('path').attr('d',curve);
+ node.attr('transform',d=>`translate(${d.x},${d.y})`);
+ hull.each(function(k){const pts=nodes.filter(n=>n.house===k).flatMap(n=>[[n.x-44,n.y-40],[n.x+44,n.y-40],[n.x-44,n.y+44],[n.x+44,n.y+44]]);const h=d3.polygonHull(pts);if(!h)return;
+  d3.select(this).select('path').attr('d','M'+h.join('L')+'Z');const top=h.reduce((a,b)=>b[1]<a[1]?b:a);const cxm=d3.mean(h,p=>p[0]);d3.select(this).select('text').attr('x',cxm).attr('y',top[1]-10)});
+ gInf.selectAll('path').attr('d',curve);
+ if(autoFit)fitView(false);
+ gName.selectAll('g').attr('transform',d=>`translate(${d.x},${d.y})`);
+ gCls.selectAll('g').attr('transform',d=>`translate(${d.x},${d.y})`);
+ gIsa.selectAll('path').attr('d',d=>`M${d.source.x},${d.source.y}L${d.target.x},${d.target.y}`);
+});
+
+/* ---------- fit the graph into the free part of the screen (not under the panel) ---------- */
+function fitView(smooth){const pts=[...nodes,...clsNodes.map(c=>({x:c.fx,y:c.fy})),...nameNodes];
+ const x0=d3.min(pts,p=>p.x)-90,x1=d3.max(pts,p=>p.x)+90,y0=d3.min(pts,p=>p.y)-70,y1=d3.max(pts,p=>p.y)+60;
+ const wide=width>700,L=wide?Math.min(460,width*.36):12,T=wide?72:150,R=width-16,B=wide?height-90:height*.62;
+ const k=Math.max(.25,Math.min(1.3,(R-L)/(x1-x0),(B-T)/(y1-y0)));
+ const tr=d3.zoomIdentity.translate((L+R)/2-k*(x0+x1)/2,(T+B)/2-k*(y0+y1)/2).scale(k);
+ if(smooth){svg.transition().duration(700).call(zoom.transform,tr);return}
+ const c=d3.zoomTransform(svg.node()),m=.12;svg.call(zoom.transform,d3.zoomIdentity.translate(c.x+(tr.x-c.x)*m,c.y+(tr.y-c.y)*m).scale(c.k+(tr.k-c.k)*m))}
+
+/* ---------- card ---------- */
+const card=document.getElementById('card'),cardBody=document.getElementById('cardBody');
+card.querySelector('.x').onclick=()=>card.style.display='none';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(d){const h=HOUSES[d.house];const al=NAMES.filter(n=>n[1]===d.id).map(n=>n[0]);
+ const conn=links.filter(l=>l.source.id===d.id||l.target.id===d.id).map(l=>l.source.id===d.id?`${l.type.replace(/_/g,' ').toLowerCase().replace('half sibling of','half-sibling of')} ${byId[l.target.id].name}`:`${({PARENT_OF:'child of',TRAINED:'trained by',BELIEVES_IN:'believed in by',ADVISES:'advised by',BETRAYED:'betrayed by',HELPED:'helped by',SIZED_UP:'sized up by',LOVES:'loved by',FOUGHT:'fought',BETROTHED_TO:'betrothed to',HALF_SIBLING_OF:'half-sibling of'})[l.type]} ${byId[l.source.id].name}`);
+ const inf=ruled?INF.filter(l=>(l.source.id||l.source)===d.id||(l.target.id||l.target)===d.id).map(l=>{const s=l.source.id||l.source,t=l.target.id||l.target;const o=byId[s===d.id?t:s];return {GRANDPARENT_OF:s===d.id?'grandparent of ':'grandchild of ',SIBLING_OF:'sibling of ',COUSIN_OF:'cousin of '}[l.type]+o.name}):[];
+ cardBody.innerHTML=`<h3>${esc(d.name)}</h3><div class="house" style="color:${h.c}">${esc(h.label)}</div><p class="actor">${ACTORS[d.id]?`Played by <b>${esc(ACTORS[d.id])}</b>`:'Only in the books, for now'}</p><p>${esc(d.desc)}</p>`+
+ (al.length?`<p><b>Also known as:</b> ${al.map(esc).join(', ')}</p>`:'')+
+ `<p><b>Is a:</b> ${d.classes.map(esc).join(', ')}</p>`+
+ `<div class="tags">${conn.map(c=>`<span>${esc(c)}</span>`).join('')}${inf.map(c=>`<span class="red">${esc(c)} (worked out)</span>`).join('')}${ruled&&BLOOD.has(d.id)?'<span class="red">carries the enemy\'s blood (worked out)</span>':''}</div>`;
+ card.style.display='block'}
+
+/* ---------- chapters ---------- */
+let ruled=false;
+const panel=document.getElementById('panel');
+const STEPS=[
+ {t:"Who's who",f:castStep},{t:'The taxonomy',f:taxStep},{t:'The ontology',f:dictStep},{t:'Explore',f:exploreStep}
+];
+const nav=document.getElementById('steps');
+nav.innerHTML=STEPS.map((s,i)=>`<button data-i="${i}">${i+1}. ${s.t}</button>`).join('');
+nav.onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+let cur=0;
+function go(i){cur=i;autoFit=true;[...nav.children].forEach((b,j)=>b.setAttribute('aria-current',j===i));card.style.display='none';
+ clearNames();clearClasses();setHull(true);link.select('path').classed('hl',false);STEPS[i].f();
+ if(location.hash!=='#'+slug(i))history.replaceState(null,'','#'+slug(i))}
+const SLUGS=['whos-who','taxonomy','ontology','explore'];const slug=i=>SLUGS[i];
+function setHull(on){gHull.transition().duration(600).attr('opacity',on?1:0)}
+function fadeChars(o){gNode.selectAll('g').transition().duration(600).attr('opacity',o);gLink.transition().duration(600).attr('opacity',o)}
+function panelHTML(kicker,title,body,actions=''){panel.innerHTML=`<div class="kicker">${kicker}</div><h2>${title}</h2>${body}<div class="act">${actions}</div>`}
+function nextBtn(i){return i<STEPS.length-1?`<button class="ghost" data-go="${i+1}">Next: ${STEPS[i+1].t} →</button>`:''}
+panel.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go)go(+b.dataset.go);if(b.dataset.do)ACTIONS[b.dataset.do]()};
+
+function castStep(){fadeChars(1);sim.force('x').strength(.14);sim.force('y').strength(.14);sim.alpha(.6).restart();
+ panelHTML('Chapter 1','Who\'s who on Arrakis','<div class="note"><b>No Dune: Part Three spoilers here.</b> Everything comes from the first book and the first two films, so if you haven\'t seen those yet, consider this your warning.</div><p>So, because I do love the Dune movies and books, I\'ve built a graph database of the main characters and their roles. This is a quick introduction to them.</p><p>It\'s only the basics, though, like who\'s whose parent and who trained whom. It doesn\'t tell us who\'s a grandparent of who, or who\'s a cousin of who. Working all that out takes an <b>ontology</b>, which we\'ll get to in Chapter 3.</p><p>Click any character to read more about them. You can drag them around in any pattern you like. There are no sandworms here to disturb you, I swear.</p>',nextBtn(0))}
+
+/* dictionary */
+let nameNodes=[];
+function dictStep(){fadeChars(.35);
+ const pos=housePos();
+ nameNodes=NAMES.map(([n,id])=>{const t=byId[id];const a=Math.random()*Math.PI*2;return {name:n,id,tx:t,x:t.x+Math.cos(a)*170,y:t.y+Math.sin(a)*170}});
+ const g=gName.selectAll('g').data(nameNodes).join(e=>{const g=e.append('g').attr('class','name').attr('opacity',0);g.append('circle').attr('r',12).attr('filter','url(#glow)');g.append('text').attr('dy',-20).attr('text-anchor','middle').text(d=>d.name);return g});
+ g.attr('transform',d=>`translate(${d.x},${d.y})`).transition().duration(800).attr('opacity',1);
+ gNode.selectAll('g').filter(d=>NAMES.some(n=>n[1]===d.id)).transition().duration(600).attr('opacity',1);
+ panelHTML('Chapter 3 · Part 1 of 2','The ontology: the dictionary','<p>So our main character, Paul Atreides, is from House Atreides, but in the story he\'s known by four different names: Usul, Muad\'Dib, Lisan al-Gaib and, you know, Paul.</p><p>In this graph, I only have him down as Paul. But let\'s say you were an AI agent and I asked, &ldquo;Could you tell me who Usul fell in love with?&rdquo; You\'d be confused, because I never told you the other names he goes by.</p><p>That\'s the first half of an ontology: the <b>dictionary</b>. It tells the computer that all four names mean the same person. Press the button and watch them merge.</p><div id="count">4 Pauls</div>',`<button data-do="merge">Apply the dictionary</button><button class="ghost" data-do="toRules">Skip to the rulebook →</button>`)}
+function clearNames(){gName.selectAll('g').remove();nameNodes=[];gNode.selectAll('.core').attr('r',d=>d.r)}
+const ACTIONS={
+ merge(){const g=gName.selectAll('g');
+  g.transition().duration(1400).ease(d3.easeCubicInOut).attr('transform',d=>`translate(${d.tx.x},${d.tx.y})`).attr('opacity',0).remove();
+  setTimeout(()=>{gNode.selectAll('g').filter(d=>NAMES.some(n=>n[1]===d.id)).select('.core').transition().duration(500).attr('r',d=>d.r*1.6).transition().duration(500).attr('r',d=>d.r*1.25)},1200);
+  const c=document.getElementById('count');let n=4;const iv=setInterval(()=>{n--;c.textContent=n+(n===1?' Paul':' Pauls');if(n===1){clearInterval(iv);c.textContent='1 Paul. Very busy.';panel.querySelector('.act').innerHTML='<button data-do="toRules">Next: the rulebook →</button>'}},380)},
+ toRules(){ruleStep()},
+ rules(){runRules()},
+ q(){},
+};
+
+/* taxonomy */
+let clsNodes=[],isaLinks=[];
+function taxStep(){fadeChars(1);setHull(false);
+ const names=[...new Set(ISA.flat())];
+ const h=d3.stratify().id(d=>d.name).parentId(d=>d.parent)(names.map(n=>({name:n,parent:(ISA.find(p=>p[0]===n)||[])[1]||null})));
+ const c=centre(),R=470;gLink.transition().duration(600).attr('opacity',.06);
+ d3.tree().size([2*Math.PI,R]).separation((a,b)=>(a.parent===b.parent?1:2)/a.depth)(h);
+ clsNodes=h.descendants().map(d=>{const a=d.x-Math.PI/2,x=c.x+Math.cos(a)*d.y*1.35,y=c.y+Math.sin(a)*d.y*.95;return {id:'c:'+d.id,name:d.id,x,y,fx:x,fy:y,depth:d.depth,ox:c.x+Math.cos(a)*(d.y*1.35+230),oy:c.y+Math.sin(a)*(d.y*.95+190)}});
+ const cid=Object.fromEntries(clsNodes.map(n=>[n.name,n]));
+ isaLinks=[...ISA.map(([a,b])=>({source:cid[a],target:cid[b],ch:false})),...C.flatMap(ch=>ch.classes.map(k=>({source:ch,target:cid[k],ch:true})))];
+ const cg=gCls.selectAll('g').data(clsNodes).join(e=>{const g=e.append('g').attr('class','cls').attr('opacity',0);g.append('circle').attr('r',d=>d.depth===0?18:12);g.append('text').attr('dy',d=>-20).attr('text-anchor','middle').text(d=>d.name);return g});
+ cg.attr('transform',d=>`translate(${d.fx},${d.fy})`).transition().duration(800).attr('opacity',1);
+ gIsa.selectAll('path').data(isaLinks).join('path').attr('class',d=>'isa'+(d.ch?' ch':'')).attr('d',d=>`M${d.source.x||d.source.fx},${d.source.y||d.source.fy}L${d.target.x||d.target.fx},${d.target.y||d.target.fy}`);
+ // pull characters towards the class they belong to
+ sim.force('link').strength(0);sim.force('charge').strength(-300);sim.force('x').x(d=>cid[d.classes[0]].ox).strength(.4);sim.force('y').y(d=>cid[d.classes[0]].oy).strength(.4);sim.alpha(.9).restart();
+ panelHTML('Chapter 2','The taxonomy','<p>In the world of Dune, the Bene Gesserit are a secretive sisterhood of women with near-superhuman training, who pull the strings behind every great house.</p><p>They have different ranks, though. A Reverend Mother, for example, is a &ldquo;kind of&rdquo; Bene Gesserit. Just like the Duke, the Baron and the Emperor are all different &ldquo;kinds of&rdquo; Noble. This &ldquo;kind of&rdquo; sorting is called a <b>taxonomy</b>.</p><p>Now, try to ask a question about a certain group, and the taxonomy will traverse each relationship to answer it for you. Try it.</p>',
+ `<button data-q="Bene Gesserit">Who are the Bene Gesserit?</button><button data-q="Noble">Who are the nobles?</button>${nextBtn(1)}`);
+ panel.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>climb(b.dataset.q,cid))}
+function climb(k,cid){const below=new Set([k]);let grew=true;while(grew){grew=false;ISA.forEach(([a,b])=>{if(below.has(b)&&!below.has(a)){below.add(a);grew=true}})}
+ gIsa.selectAll('path').classed('hl',d=>below.has(d.target.name)&&(d.ch?true:below.has(d.source.name)));
+ const who=C.filter(c=>c.classes.some(x=>below.has(x)));
+ gNode.selectAll('g').transition().duration(400).attr('opacity',d=>who.includes(d)?1:.25);
+ const p=panel.querySelector('#ans')||panel.insertAdjacentHTML('beforeend','<p id="ans"></p>')||panel.querySelector('#ans');
+ panel.querySelector('#ans').innerHTML=`<b>${who.length} answers:</b> ${who.map(w=>esc(w.name)).join(', ')}.`+(k==='Bene Gesserit'?' Mohiam was never labelled Bene Gesserit. She\'s a Reverend Mother, and the taxonomy did the climbing.':'')}
+function clearClasses(){sim.force('link').strength(.08);sim.force('charge').strength(-900);gCls.selectAll('g').remove();gIsa.selectAll('path').remove();sim.force('x').x(d=>housePos()[d.house].x).strength(.12);sim.force('y').y(d=>housePos()[d.house].y).strength(.12);gNode.selectAll('g').attr('opacity',1)}
+
+/* rulebook */
+function ruleStep(){clearNames();fadeChars(1);sim.alpha(.5).restart();
+ panelHTML('Chapter 3 · Part 2 of 2','The ontology: the rulebook','<p>Now for the second half of an ontology: the rules. These are the things that are always true in your data. For example, <span class="rule" data-r="gp">it is always true that your parent\'s parent is your grandparent</span>. <span class="rule" data-r="sib">It is always true that two people with the same parent are biologically siblings</span>. And <span class="rule" data-r="cou">it is always true that the children of said siblings are biologically cousins</span>. And, if you exist in the world of Dune, <span class="rule" data-r="blood">when your ancestor belongs to the house you\'re at war with, it is very, very true that you carry the enemy\'s blood</span>.</p><p>This is another part of how ontologies work. It doesn\'t just define what is in your data, it also identifies the rules in your data, so no person or AI agent is ever confused, and always has enough context to answer your questions.</p><p>Now, go ahead and press the button below to let the rules of this ontology run loose.</p>',
+ `<button data-do="rules">Run the rulebook</button>${nextBtn(2)}`);
+ if(ruled)drawInf(false)}
+function drawInf(animate){
+ const data=INF.map(d=>Object.assign(d,{source:byId[d.source.id||d.source],target:byId[d.target.id||d.target]}));
+ const p=gInf.selectAll('path').data(data).join('path').attr('class','inf').attr('id',(d,i)=>'inf'+i).attr('d',curve);
+ const lab=gInf.selectAll('text.ilabel').data(data).join(e=>{const t=e.append('text').attr('class','ilabel').attr('dy',-6);t.append('textPath').attr('startOffset','50%').attr('text-anchor','middle');return t});
+ lab.select('textPath').attr('href',(d,i)=>'#inf'+i).text(d=>d.type.replace(/_/g,' ').toLowerCase());
+ if(!animate)return;
+ p.each(function(d,i){const L=this.getTotalLength()||300;d3.select(this).attr('stroke-dasharray',`${L} ${L}`).attr('stroke-dashoffset',L).transition().delay(i*450+600).duration(900).attr('stroke-dashoffset',0).on('end',function(){d3.select(this).attr('stroke-dasharray',null)})});
+ lab.attr('opacity',0).transition().delay((d,i)=>i*450+1300).duration(400).attr('opacity',1);
+ data.forEach((d,i)=>setTimeout(()=>{panel.querySelectorAll('.rule').forEach(r=>r.classList.toggle('on',r.dataset.r===d.rule))},i*450+600));
+}
+function runRules(){ruled=true;
+ // the fact goes in first
+ link.select('path').classed('hl',d=>d.source.id==='baron'&&d.target.id==='jessica');
+ gNode.selectAll('g').filter(d=>d.id==='baron').select('.core').transition().duration(400).attr('r',36).transition().duration(600).attr('r',20);
+ drawInf(true);
+ const t=INF.length*450+1400;
+ setTimeout(()=>{panel.querySelectorAll('.rule').forEach(r=>r.classList.toggle('on',r.dataset.r==='blood'));
+  gNode.selectAll('g').filter(d=>BLOOD.has(d.id)).select('.ring').transition().duration(700).attr('opacity',1).attr('r',d=>d.r+9).transition().duration(700).attr('r',d=>d.r+6);
+  panel.querySelector('.act').insertAdjacentHTML('beforebegin',`<p><b>${INF.length} relationships and ${BLOOD.size} secret bloodlines have been worked out</b>, despite not being in the data to begin with. The ontology figured them all out by itself. So who\'s secretly related to who? Head to Explore and find out.</p>`)},t)}
+
+/* explore */
+function exploreStep(){fadeChars(1);if(!ruled){ruled=true;drawInf(false);gNode.selectAll('g').filter(d=>BLOOD.has(d.id)).select('.ring').attr('opacity',1)}else drawInf(false);
+ panelHTML('Chapter 4','Explore the ontology','<p>Click around the graph and work out who is secretly related to their family\'s sworn enemy in the world of Dune. <b>Clue:</b> start with Paul\'s mum, and follow the red lines until you find the answer. This is the taxonomy and ontology of Dune at play.</p><p>You can also search for a character or any of their names:</p><input id="search" type="search" placeholder="Try Usul, the Beast or Feyd" aria-label="Search for a character or name">','');
+ document.getElementById('search').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(!q){gNode.selectAll('g').attr('opacity',1);return}
+  const hit=C.filter(c=>c.name.toLowerCase().includes(q)||NAMES.some(n=>n[1]===c.id&&n[0].toLowerCase().includes(q)));
+  gNode.selectAll('g').attr('opacity',d=>hit.includes(d)?1:.2);if(hit.length===1)show(hit[0])}}
+
+/* soundtrack: Spotify's own embedded player, loaded only when asked for */
+const music=document.getElementById('music'),mb=document.getElementById('musicBtn');
+mb.onclick=()=>{const open=!music.classList.contains('open');music.classList.toggle('open',open);mb.setAttribute('aria-expanded',open);mb.querySelector('.lbl').textContent=open?'Hide the player':'Play the desert chant';
+ const fr=music.querySelector('.frame');if(open&&!fr.firstChild){const i=document.createElement('iframe');i.src='https://open.spotify.com/embed/track/1aQUGQ7AcRxk96SX69gd4S?utm_source=generator&theme=0';i.title='Desert Chant on Spotify';i.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';i.loading='lazy';fr.appendChild(i)}};
+
+/* resize + start */
+const ro=new ResizeObserver(()=>{width=innerWidth;height=innerHeight;autoFit=true;sim.alpha(.3).restart()});
+sim.on('end',()=>{if(autoFit)fitView(true)});ro.observe(document.body);
+const start=Math.max(0,SLUGS.indexOf(location.hash.slice(1)));
+go(start);
+}
+</script>
+</body>
+</html>
