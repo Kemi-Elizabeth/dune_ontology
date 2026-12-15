@@ -37,7 +37,7 @@ You don't need to install anything. Download `index.html` and open it in your br
 
 The companion blog post on GraphAcademy has the full Cypher to build this ontology in a free [Neo4j Aura](https://console.neo4j.io) instance, plus the queries to ask it questions and a Bloom recipe for spotting the family secret with a graph algorithm.
 
-- **The blog post:** (Lisan al-Gaib or Paul Atreides? How building an ontology in Neo4j can make sense of the Dune movies and books](https://graphacademy.neo4j.com/blog/dune-ontology-family-tree)
+- **The blog post:** [Lisan al-Gaib or Paul Atreides? How building an ontology in Neo4j can make sense of the Dune movies and books](https://graphacademy.neo4j.com/blog/dune-ontology-family-tree)
 - **Learn graph data modeling:** [Graph Data Modeling Fundamentals](https://graphacademy.neo4j.com/courses/modeling-fundamentals/), a free course
 - **Build your own d3.js visual from Neo4j:** [From Neo4j Graph to Interactive Hive Plot](https://graphacademy.neo4j.com/blog/neo4j-graph-to-interactive-hive-plot)
 - **Another story as a graph:** [EPIC: The Musical vs Nolan's The Odyssey](https://graphacademy.neo4j.com/blog/odyssey-graph-database-neo4j)
